@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -11,61 +10,119 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dart Basics Demo',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      title: 'Day 3 - Widgets & State',
+      theme: ThemeData(primarySwatch: Colors.teal),
       home: const HomePage(),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+// ── STATELESS WIDGET ──
+// No memory of its own. Just takes data in, displays it.
+// Like a "dumb" React component that only receives props.
+class InfoCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  const InfoCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      child: ListTile(
+        leading: Icon(icon, color: Colors.teal, size: 32),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(subtitle),
+      ),
+    );
+  }
 }
 
-class _HomePageState extends State<HomePage> {
-  // variables
-  int counter = 0;
-  String greeting = "I am Batman!";
-  bool isLoading = false;
+// ── STATEFUL WIDGET ──
+// Has memory. Re-renders itself when its internal state changes.
+class LanguagePicker extends StatefulWidget {
+  const LanguagePicker({super.key});
 
-  // a normal function
-  int addNumbers(int a, int b) {
-    return a + b;
-  }
+  @override
+  State<LanguagePicker> createState() => _LanguagePickerState();
+}
 
-  // an async function — same syntax as JS
-  Future<void> simulateNetworkCall() async {
-    setState(() => isLoading = true);
-    await Future.delayed(const Duration(seconds: 1)); // like setTimeout
+class _LanguagePickerState extends State<LanguagePicker> {
+  final List<String> languages = ['English', 'বাংলা', 'العربية', 'Français', 'हिन्दी'];
+  String selectedLanguage = 'English';
+
+  void selectLanguage(String lang) {
     setState(() {
-      isLoading = false;
-      counter = addNumbers(counter, 1);
+      selectedLanguage = lang;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Day 2 - Dart Basics')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(greeting, style: const TextStyle(fontSize: 22)),
-            const SizedBox(height: 20),
-            Text('Counter: $counter', style: const TextStyle(fontSize: 28)),
-            const SizedBox(height: 20),
-            isLoading
-                ? const CircularProgressIndicator()
-                : ElevatedButton(
-                    onPressed: simulateNetworkCall,
-                    child: const Text('Increment (async)'),
-                  ),
-          ],
+    return Column(
+      children: [
+        Text(
+          'Selected: $selectedLanguage',
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          children: languages.map((lang) {
+            final isSelected = lang == selectedLanguage;
+            return ChoiceChip(
+              label: Text(lang),
+              selected: isSelected,
+              onSelected: (_) => selectLanguage(lang),
+              selectedColor: Colors.teal,
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.white : Colors.black,
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Day 3 - Widgets & State')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: const [
+          InfoCard(
+            title: 'StatelessWidget',
+            subtitle: 'No memory — same output every time given same input',
+            icon: Icons.lock_outline,
+          ),
+          InfoCard(
+            title: 'StatefulWidget',
+            subtitle: 'Has memory — re-renders when internal state changes',
+            icon: Icons.autorenew,
+          ),
+          SizedBox(height: 24),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Try the language picker below (this is a StatefulWidget):',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          SizedBox(height: 12),
+          LanguagePicker(),
+        ],
       ),
     );
   }
