@@ -1,0 +1,7 @@
+{
+  "appTitle": "Démo Multilingue",
+  "welcomeMessage": "Bienvenue !",
+  "description": "Cette application démontre des traductions pilotées par serveur.",
+  "switchLanguage": "Changer de langue",
+  "footerNote": "Construit avec Flutter et Node.js"
+}

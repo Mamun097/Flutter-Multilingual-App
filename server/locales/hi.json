@@ -1,0 +1,7 @@
+{
+  "appTitle": "बहुभाषी डेमो",
+  "welcomeMessage": "स्वागत है!",
+  "description": "यह ऐप सर्वर-संचालित अनुवाद प्रदर्शित करता है।",
+  "switchLanguage": "भाषा बदलें",
+  "footerNote": "Flutter और Node.js के साथ निर्मित"
+}
