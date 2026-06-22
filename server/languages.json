@@ -5,8 +5,7 @@
     { "code": "bn", "name": "বাংলা", "rtl": false, "active": true },
     { "code": "ar", "name": "العربية", "rtl": true, "active": true },
     { "code": "fr", "name": "Français", "rtl": false, "active": true },
-    { "code": "hi", "name": "हिन्दी", "rtl": false, "active": true }
-  
-
+    { "code": "hi", "name": "हिन्दी", "rtl": false, "active": true },
+    { "code": "es", "name": "Español", "rtl": false, "active": false }
   ]
 }
