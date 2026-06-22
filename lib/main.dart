@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'locale_provider.dart';
+import 'theme/app_colors.dart';
+import 'theme/app_fonts.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,8 +16,21 @@ class MyApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => LocaleProvider()..initialize(),
       child: MaterialApp(
-        title: 'Day 6 - State Management',
-        theme: ThemeData(primarySwatch: Colors.indigo),
+        title: 'Multilingual Demo',
+        theme: ThemeData(
+          scaffoldBackgroundColor: AppColors.sand,
+          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.navy),
+        ),
+        debugShowCheckedModeBanner: false,
+        // Wrap the whole app so RTL mirrors AppBar, icons, layout direction too
+        builder: (context, child) {
+          return Consumer<LocaleProvider>(
+            builder: (context, provider, _) => Directionality(
+              textDirection: provider.isRtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child!,
+            ),
+          );
+        },
         home: const HomePage(),
       ),
     );
@@ -27,83 +42,169 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Day 6 - State Management')),
-      body: Consumer<LocaleProvider>(
-        builder: (context, localeProvider, child) {
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Directionality(
-              textDirection:
-                  localeProvider.isRtl ? TextDirection.rtl : TextDirection.ltr,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildLanguagesSection(localeProvider),
-                  const SizedBox(height: 24),
-                  _buildTranslationsSection(localeProvider),
-                ],
-              ),
+    return Consumer<LocaleProvider>(
+      builder: (context, provider, _) {
+        final lang = provider.currentLanguageCode;
+
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: AppColors.navy,
+            elevation: 0,
+            title: Text(
+              provider.translationsStatus == LoadStatus.loaded
+                  ? provider.t('appTitle')
+                  : 'Multilingual Demo',
+              style: headingFont(lang, base: const TextStyle(fontSize: 20, color: AppColors.white)),
             ),
-          );
-        },
+            actions: [
+              _buildLanguageDropdown(provider, lang),
+            ],
+          ),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: _buildBody(context, provider, lang),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Builds a DropdownButton populated dynamically from the server's
+  /// languages.json manifest (provider.languages). Nothing here is
+  /// hardcoded — adding/removing a language on the server changes
+  /// this list automatically, with no app code changes needed.
+  Widget _buildLanguageDropdown(LocaleProvider provider, String lang) {
+    if (provider.languagesStatus != LoadStatus.loaded || provider.languages.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(right: 16),
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: provider.currentLanguageCode,
+          dropdownColor: AppColors.white,
+          icon: const Icon(Icons.arrow_drop_down, color: AppColors.gold),
+          style: bodyFont(lang, base: const TextStyle(color: AppColors.navy, fontSize: 14)),
+          items: provider.languages.map<DropdownMenuItem<String>>((langItem) {
+            final code = langItem['code'] as String;
+            return DropdownMenuItem<String>(
+              value: code,
+              child: Text(
+                langItem['name'],
+                style: bodyFont(code, base: const TextStyle(fontSize: 14)),
+              ),
+            );
+          }).toList(),
+          onChanged: (selectedCode) {
+            if (selectedCode != null) {
+              provider.switchLanguage(selectedCode);
+            }
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildLanguagesSection(LocaleProvider provider) {
-    if (provider.languagesStatus == LoadStatus.loading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (provider.languagesStatus == LoadStatus.error) {
-      return _errorBox('Languages error: ${provider.languagesError}');
-    }
-
-    return Wrap(
-      spacing: 8,
-      children: provider.languages.map<Widget>((lang) {
-        final isSelected = lang['code'] == provider.currentLanguageCode;
-        return ChoiceChip(
-          label: Text(lang['name']),
-          selected: isSelected,
-          onSelected: (_) => provider.switchLanguage(lang['code']),
-          selectedColor: Colors.indigo,
-          labelStyle: TextStyle(color: isSelected ? Colors.white : Colors.black),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildTranslationsSection(LocaleProvider provider) {
+  Widget _buildBody(BuildContext context, LocaleProvider provider, String lang) {
     if (provider.translationsStatus == LoadStatus.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: AppColors.teal));
     }
+
     if (provider.translationsStatus == LoadStatus.error) {
-      return _errorBox('Translations error: ${provider.translationsError}');
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off, size: 48, color: AppColors.slate),
+            const SizedBox(height: 12),
+            Text(
+              'Could not reach the server.',
+              style: bodyFont(lang, base: const TextStyle(color: AppColors.slate)),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.teal),
+              onPressed: () => provider.switchLanguage(lang),
+              child: const Text('Retry', style: TextStyle(color: AppColors.white)),
+            ),
+          ],
+        ),
+      );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          provider.t('appTitle'),
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Text(provider.t('welcomeMessage'), style: const TextStyle(fontSize: 18)),
-        const SizedBox(height: 8),
-        Text(provider.t('description')),
-        const SizedBox(height: 8),
-        Text(provider.t('footerNote'), style: const TextStyle(color: Colors.grey)),
-      ],
-    );
-  }
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Eyebrow label — reinforces that this content is server-fetched
+          Text(
+            'SERVER-DRIVEN CONTENT',
+            style: bodyFont(
+              lang,
+              base: const TextStyle(
+                fontSize: 12,
+                letterSpacing: 1.2,
+                color: AppColors.teal,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
 
-  Widget _errorBox(String message) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      color: Colors.red[100],
-      child: Text(message, style: const TextStyle(color: Colors.red)),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 12, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(height: 4, width: 48, color: AppColors.gold, margin: const EdgeInsets.only(bottom: 16)),
+                Text(
+                  provider.t('welcomeMessage'),
+                  style: headingFont(lang, base: const TextStyle(fontSize: 26, color: AppColors.navy)),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  provider.t('description'),
+                  style: bodyFont(lang, base: const TextStyle(fontSize: 15, color: AppColors.navy, height: 1.5)),
+                ),
+                const SizedBox(height: 20),
+                Divider(color: AppColors.sand, thickness: 1.5),
+                const SizedBox(height: 12),
+                Text(
+                  provider.t('footerNote'),
+                  style: bodyFont(
+                    lang,
+                    base: const TextStyle(fontSize: 13, color: AppColors.slate, fontStyle: FontStyle.italic),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+          Text(
+            'Current language: ${provider.languages.firstWhere((l) => l['code'] == lang, orElse: () => {'name': lang})['name']}',
+            style: bodyFont(lang, base: const TextStyle(fontSize: 13, color: AppColors.slate)),
+          ),
+        ],
+      ),
     );
   }
 }
