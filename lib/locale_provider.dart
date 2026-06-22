@@ -25,6 +25,9 @@ class LocaleProvider extends ChangeNotifier {
     return current['rtl'] == true;
   }
 
+  List<dynamic> get activeLanguages =>
+    languages.where((lang) => lang['active'] == true).toList();
+
   /// Call once on app startup.
   Future<void> initialize() async {
     await loadLanguages();
