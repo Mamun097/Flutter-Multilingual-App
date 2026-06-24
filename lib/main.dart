@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'locale_provider.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_fonts.dart';
+import 'theme/app_spacing.dart';
 
 void main() {
   runApp(const MyApp());
@@ -86,7 +87,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ),
           body: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: _buildBody(context, provider, lang),
             ),
           ),
@@ -95,10 +96,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
+  /// Built dynamically from active:true entries in the manifest.
+  /// Uses selectedItemBuilder so the closed button (on the navy app
+  /// bar) renders in white/gold, while the open menu (white background)
+  /// renders in navy — fixing the navy-on-navy contrast issue.
   Widget _buildLanguageDropdown(LocaleProvider provider, String lang) {
     if (provider.languagesStatus != LoadStatus.loaded || provider.activeLanguages.isEmpty) {
       return const Padding(
-        padding: EdgeInsets.only(right: 16),
+        padding: EdgeInsets.only(right: AppSpacing.lg),
         child: SizedBox(
           width: 20,
           height: 20,
@@ -108,20 +113,31 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(right: 12),
+      padding: const EdgeInsets.only(right: AppSpacing.md),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: provider.currentLanguageCode,
           dropdownColor: AppColors.white,
           icon: const Icon(Icons.arrow_drop_down, color: AppColors.gold),
-          style: bodyFont(lang, base: const TextStyle(color: AppColors.navy, fontSize: 14)),
+          selectedItemBuilder: (context) {
+            return provider.activeLanguages.map<Widget>((langItem) {
+              final code = langItem['code'] as String;
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  langItem['name'],
+                  style: bodyFont(code, base: const TextStyle(color: AppColors.white, fontSize: 14)),
+                ),
+              );
+            }).toList();
+          },
           items: provider.activeLanguages.map<DropdownMenuItem<String>>((langItem) {
             final code = langItem['code'] as String;
             return DropdownMenuItem<String>(
               value: code,
               child: Text(
                 langItem['name'],
-                style: bodyFont(code, base: const TextStyle(fontSize: 14)),
+                style: bodyFont(code, base: const TextStyle(color: AppColors.navy, fontSize: 14)),
               ),
             );
           }).toList(),
@@ -146,12 +162,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.cloud_off, size: 48, color: AppColors.slate),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Text(
               'Could not reach the server.',
               style: bodyFont(lang, base: const TextStyle(color: AppColors.slate)),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.teal),
               onPressed: () => provider.switchLanguage(lang),
@@ -178,10 +194,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(16),
@@ -192,19 +208,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(height: 4, width: 48, color: AppColors.gold, margin: const EdgeInsets.only(bottom: 16)),
+                Container(height: 4, width: 48, color: AppColors.gold, margin: const EdgeInsets.only(bottom: AppSpacing.lg)),
                 Text(
                   provider.t('welcomeMessage'),
                   style: headingFont(lang, base: const TextStyle(fontSize: 26, color: AppColors.navy)),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   provider.t('description'),
                   style: bodyFont(lang, base: const TextStyle(fontSize: 15, color: AppColors.navy, height: 1.5)),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
                 Divider(color: AppColors.sand, thickness: 1.5),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   provider.t('footerNote'),
                   style: bodyFont(
@@ -215,7 +231,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
           Text(
             'Current language: ${provider.languages.firstWhere((l) => l['code'] == lang, orElse: () => {'name': lang})['name']}',
             style: bodyFont(lang, base: const TextStyle(fontSize: 13, color: AppColors.slate)),

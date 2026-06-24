@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'locale_service.dart';
+import 'dart:async';
 
 enum LoadStatus { idle, loading, loaded, error }
 
@@ -28,7 +29,29 @@ class LocaleProvider extends ChangeNotifier {
 
   Future<void> initialize() async {
     await loadLanguages();
+    // Show the default language immediately — don't make the user wait
     await switchLanguage('en');
+    // Warm the cache for every other active language in the background.
+    // Not awaited on purpose — this must never block the first render.
+    unawaited(_prefetchRemainingLanguages());
+  }
+
+  Future<void> _prefetchRemainingLanguages() async {
+    final codes = activeLanguages
+        .map((l) => l['code'] as String)
+        .where((code) => code != currentLanguageCode);
+
+    await Future.wait(
+      codes.map((code) async {
+        try {
+          await _localeService.getTranslations(code);
+        } catch (e) {
+          print('[Prefetch] failed for $code: $e');
+        }
+      }),
+    );
+
+    print('[Prefetch] all active languages warmed in cache');
   }
 
   Future<void> loadLanguages() async {
