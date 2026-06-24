@@ -1,6 +1,6 @@
 {
   "appTitle": "Multilingual Demo",
-  "welcomeMessage": "Welcome!",
+  "welcomeMessage": "Welcome Bro!",
   "description": "This app demonstrates server-driven translations.",
   "switchLanguage": "Switch Language",
   "footerNote": "Built with Flutter and Node.js"
