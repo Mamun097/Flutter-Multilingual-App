@@ -6,12 +6,10 @@ enum LoadStatus { idle, loading, loaded, error }
 class LocaleProvider extends ChangeNotifier {
   final LocaleService _localeService = LocaleService();
 
-  // Language manifest state
   List<dynamic> languages = [];
   LoadStatus languagesStatus = LoadStatus.idle;
   String? languagesError;
 
-  // Active translations state
   String currentLanguageCode = 'en';
   Map<String, dynamic> translations = {};
   LoadStatus translationsStatus = LoadStatus.idle;
@@ -26,9 +24,8 @@ class LocaleProvider extends ChangeNotifier {
   }
 
   List<dynamic> get activeLanguages =>
-    languages.where((lang) => lang['active'] == true).toList();
+      languages.where((lang) => lang['active'] == true).toList();
 
-  /// Call once on app startup.
   Future<void> initialize() async {
     await loadLanguages();
     await switchLanguage('en');
@@ -56,14 +53,33 @@ class LocaleProvider extends ChangeNotifier {
       translations = await _localeService.getTranslations(langCode);
       currentLanguageCode = langCode;
       translationsStatus = LoadStatus.loaded;
+      notifyListeners();
+
+      // Non-blocking — UI already shows data above, this just checks
+      // in the background whether the server has something newer.
+      _revalidateInBackground(langCode);
     } catch (e) {
       translationsError = e.toString();
       translationsStatus = LoadStatus.error;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
-  /// Helper to safely read a translation key, with a fallback.
+  /// Call this when the app resumes from the background, to silently
+  /// re-check whether the currently displayed language is still fresh.
+  Future<void> revalidateCurrentLanguage() async {
+    await _revalidateInBackground(currentLanguageCode);
+  }
+
+  Future<void> _revalidateInBackground(String langCode) async {
+    final updated = await _localeService.checkFreshness(langCode);
+    // Only apply the update if the user hasn't already switched away
+    if (updated != null && langCode == currentLanguageCode) {
+      translations = updated;
+      notifyListeners();
+    }
+  }
+
   String t(String key) {
     return translations[key]?.toString() ?? key;
   }

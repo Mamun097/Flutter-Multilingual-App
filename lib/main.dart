@@ -22,7 +22,6 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: AppColors.navy),
         ),
         debugShowCheckedModeBanner: false,
-        // Wrap the whole app so RTL mirrors AppBar, icons, layout direction too
         builder: (context, child) {
           return Consumer<LocaleProvider>(
             builder: (context, provider, _) => Directionality(
@@ -37,8 +36,33 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      print('[Lifecycle] App resumed — revalidating current language');
+      context.read<LocaleProvider>().revalidateCurrentLanguage();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,49 +95,45 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  /// Builds a DropdownButton populated dynamically from the server's
-  /// languages.json manifest (provider.languages). Nothing here is
-  /// hardcoded — adding/removing a language on the server changes
-  /// this list automatically, with no app code changes needed.
   Widget _buildLanguageDropdown(LocaleProvider provider, String lang) {
-  if (provider.languagesStatus != LoadStatus.loaded || provider.activeLanguages.isEmpty) {
-    return const Padding(
-      padding: EdgeInsets.only(right: 16),
-      child: SizedBox(
-        width: 20,
-        height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+    if (provider.languagesStatus != LoadStatus.loaded || provider.activeLanguages.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.only(right: 16),
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: provider.currentLanguageCode,
+          dropdownColor: AppColors.white,
+          icon: const Icon(Icons.arrow_drop_down, color: AppColors.gold),
+          style: bodyFont(lang, base: const TextStyle(color: AppColors.navy, fontSize: 14)),
+          items: provider.activeLanguages.map<DropdownMenuItem<String>>((langItem) {
+            final code = langItem['code'] as String;
+            return DropdownMenuItem<String>(
+              value: code,
+              child: Text(
+                langItem['name'],
+                style: bodyFont(code, base: const TextStyle(fontSize: 14)),
+              ),
+            );
+          }).toList(),
+          onChanged: (selectedCode) {
+            if (selectedCode != null) {
+              provider.switchLanguage(selectedCode);
+            }
+          },
+        ),
       ),
     );
   }
-
-  return Padding(
-    padding: const EdgeInsets.only(right: 12),
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        value: provider.currentLanguageCode,
-        dropdownColor: AppColors.white,
-        icon: const Icon(Icons.arrow_drop_down, color: AppColors.gold),
-        style: bodyFont(lang, base: const TextStyle(color: AppColors.navy, fontSize: 14)),
-        items: provider.activeLanguages.map<DropdownMenuItem<String>>((langItem) {
-          final code = langItem['code'] as String;
-          return DropdownMenuItem<String>(
-            value: code,
-            child: Text(
-              langItem['name'],
-              style: bodyFont(code, base: const TextStyle(fontSize: 14)),
-            ),
-          );
-        }).toList(),
-        onChanged: (selectedCode) {
-          if (selectedCode != null) {
-            provider.switchLanguage(selectedCode);
-          }
-        },
-      ),
-    ),
-  );
-}
 
   Widget _buildBody(BuildContext context, LocaleProvider provider, String lang) {
     if (provider.translationsStatus == LoadStatus.loading) {
@@ -146,7 +166,6 @@ class HomePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Eyebrow label — reinforces that this content is server-fetched
           Text(
             'SERVER-DRIVEN CONTENT',
             style: bodyFont(
@@ -160,7 +179,6 @@ class HomePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
@@ -197,7 +215,6 @@ class HomePage extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(height: 24),
           Text(
             'Current language: ${provider.languages.firstWhere((l) => l['code'] == lang, orElse: () => {'name': lang})['name']}',
