@@ -3,5 +3,14 @@
   "welcomeMessage": "Bienvenue !",
   "description": "Cette application démontre des traductions pilotées par serveur.",
   "switchLanguage": "Changer de langue",
-  "footerNote": "Construit avec Flutter et Node.js"
+  "footerNote": "Construit avec Flutter et Node.js",
+  "featuresHeading": "Comment fonctionne cette application",
+  "featuresSubheading": "Quelques détails techniques derrière cette démo",
+  "featureDropdown": "La liste des langues est récupérée depuis le serveur, pas codée en dur dans l'application",
+  "featureCache": "Chaque langue est mise en cache après le premier chargement — les changements suivants sont instantanés",
+  "featurePrefetch": "Toutes les langues sont préchargées en arrière-plan dès le lancement",
+  "featureRtl": "La mise en page de droite à gauche pour l'arabe est appliquée automatiquement à partir des données du serveur",
+  "featureFonts": "Le bengali, l'arabe et l'hindi utilisent chacun une police adaptée à leur écriture",
+  "featureFreshness": "Une vérification en arrière-plan maintient le texte mis en cache synchronisé avec le serveur",
+  "featureActive": "Les langues peuvent être activées ou désactivées depuis le serveur sans mise à jour de l'application"
 }
