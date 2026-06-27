@@ -1,7 +1,16 @@
 {
   "appTitle": "Multilingual Demo",
-  "welcomeMessage": "Welcome!",
+  "welcomeMessage": "Welcome Bro!",
   "description": "This app demonstrates server-driven translations.",
   "switchLanguage": "Switch Language",
-  "footerNote": "Built with Flutter and Node.js"
+  "footerNote": "Built with Flutter and Node.js",
+  "featuresHeading": "How This App Works",
+  "featuresSubheading": "A few engineering details behind this demo",
+  "featureDropdown": "Language list is fetched from the server, not hardcoded in the app",
+  "featureCache": "Each language is cached after the first fetch — repeat switches are instant",
+  "featurePrefetch": "All languages are pre-loaded in the background right after launch",
+  "featureRtl": "Right-to-left layout for Arabic is applied automatically from server data",
+  "featureFonts": "Bangla, Arabic, and Hindi each use a properly bundled font for their script",
+  "featureFreshness": "A background check keeps cached text in sync with the server",
+  "featureActive": "Languages can be turned on or off from the server without an app update"
 }
