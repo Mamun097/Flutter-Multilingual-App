@@ -34,7 +34,7 @@ class LocaleService {
     }
   }
 
-  /// Cache-first fetch — unchanged behaviour from Day 5/6.
+  /// Cache-first fetch
   /// On a genuine first fetch, also stores the Last-Modified timestamp
   /// so future freshness checks have a baseline to compare against.
   Future<Map<String, dynamic>> getTranslations(String langCode) async {
