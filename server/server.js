@@ -4,12 +4,18 @@ const fs = require('fs');
 const path = require('path');
 const rateLimit = require('express-rate-limit');
 
+require('dotenv').config();
+const adminRoutes = require('./routes/admin');
+
 const app = express();
 const PORT = 3000;
 
 app.use(cors());
 
-const ALLOWED_LANGUAGES = ['en', 'bn', 'ar', 'fr', 'hi'];
+app.use(express.json()); // needed to parse POST /admin/login body
+app.use('/admin', adminRoutes);
+
+const ALLOWED_LANGUAGES = ['en', 'bn', 'ar', 'fr', 'hi', 'sw', 'es', 'de', 'zh', 'ja', 'ru'];
 
 const localeLimiter = rateLimit({
   windowMs: 60 * 1000,
