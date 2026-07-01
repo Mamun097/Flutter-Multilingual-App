@@ -3,10 +3,11 @@ import { useState } from 'react';
 export default function AddLanguageForm({ onDraftRequested }) {
   const [languageName, setLanguageName] = useState('');
   const [languageCode, setLanguageCode] = useState('');
+  const [isRtl, setIsRtl] = useState(false);
 
   function handleSubmit(e) {
     e.preventDefault();
-    onDraftRequested({ languageName, languageCode });
+    onDraftRequested({ languageName, languageCode, isRtl });
   }
 
   return (
@@ -23,6 +24,12 @@ export default function AddLanguageForm({ onDraftRequested }) {
           <input placeholder="e.g. sw" value={languageCode}
             onChange={(e) => setLanguageCode(e.target.value.toLowerCase())}
             maxLength={2} required />
+        </div>
+        <div className="checkbox-field">
+          <label>
+            <input type="checkbox" checked={isRtl} onChange={(e) => setIsRtl(e.target.checked)} />
+            Right-to-left script
+          </label>
         </div>
         <button type="submit">Generate draft</button>
       </form>

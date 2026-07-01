@@ -28,3 +28,35 @@ export async function getEnglishSource(token) {
   if (!res.ok) throw new Error('Could not load source text');
   return res.json();
 }
+
+export async function generateDraft(token, languageName, languageCode) {
+  const res = await fetch(`${BASE_URL}/generate-draft`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ languageName, languageCode }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Failed to generate draft');
+  }
+  return res.json();
+}
+
+export async function approveDraft(token, { languageName, languageCode, draft, rtl }) {
+  const res = await fetch(`${BASE_URL}/approve`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ languageName, languageCode, draft, rtl }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Failed to approve draft');
+  }
+  return res.json();
+}
