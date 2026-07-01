@@ -218,4 +218,97 @@ router.post('/approve', adminAuth, (req, res) => {
   });
 });
 
+// GET /admin/languages — fetch full manifest for the admin panel
+router.get('/languages', adminAuth, (req, res) => {
+  const manifestPath = path.join(__dirname, '..', 'languages.json');
+  fs.readFile(manifestPath, 'utf8', (err, data) => {
+    if (err) return res.status(500).json({ error: 'Could not read manifest' });
+    try {
+      res.json(JSON.parse(data));
+    } catch {
+      res.status(500).json({ error: 'Manifest is malformed' });
+    }
+  });
+});
+
+// PATCH /admin/languages/:code/status — toggle active/inactive
+router.patch('/languages/:code/status', adminAuth, (req, res) => {
+  const { code } = req.params;
+  const { active } = req.body;
+
+  if (code === 'en') {
+    return res.status(403).json({ error: 'English cannot be modified' });
+  }
+
+  if (typeof active !== 'boolean') {
+    return res.status(400).json({ error: '"active" must be a boolean' });
+  }
+
+  const manifestPath = path.join(__dirname, '..', 'languages.json');
+
+  fs.readFile(manifestPath, 'utf8', (err, data) => {
+    if (err) return res.status(500).json({ error: 'Could not read manifest' });
+
+    let manifest;
+    try { manifest = JSON.parse(data); } catch {
+      return res.status(500).json({ error: 'Manifest is malformed' });
+    }
+
+    const index = manifest.supported.findIndex((l) => l.code === code);
+    if (index === -1) {
+      return res.status(404).json({ error: `Language "${code}" not found in manifest` });
+    }
+
+    manifest.supported[index].active = active;
+    manifest.updatedAt = new Date().toISOString();
+
+    fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2), 'utf8', (writeErr) => {
+      if (writeErr) return res.status(500).json({ error: 'Failed to update manifest' });
+      res.json({ success: true, code, active });
+    });
+  });
+});
+
+// DELETE /admin/languages/:code — remove language from manifest and delete locale file
+router.delete('/languages/:code', adminAuth, (req, res) => {
+  const { code } = req.params;
+
+  if (code === 'en') {
+    return res.status(403).json({ error: 'English cannot be removed' });
+  }
+
+  const manifestPath = path.join(__dirname, '..', 'languages.json');
+  const localePath = path.join(__dirname, '..', 'locales', `${code}.json`);
+
+  fs.readFile(manifestPath, 'utf8', (err, data) => {
+    if (err) return res.status(500).json({ error: 'Could not read manifest' });
+
+    let manifest;
+    try { manifest = JSON.parse(data); } catch {
+      return res.status(500).json({ error: 'Manifest is malformed' });
+    }
+
+    const index = manifest.supported.findIndex((l) => l.code === code);
+    if (index === -1) {
+      return res.status(404).json({ error: `Language "${code}" not found in manifest` });
+    }
+
+    // Remove from manifest
+    manifest.supported.splice(index, 1);
+    manifest.updatedAt = new Date().toISOString();
+
+    fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2), 'utf8', (writeErr) => {
+      if (writeErr) return res.status(500).json({ error: 'Failed to update manifest' });
+
+      // Delete the locale file — non-fatal if it doesn't exist
+      fs.unlink(localePath, (unlinkErr) => {
+        if (unlinkErr && unlinkErr.code !== 'ENOENT') {
+          console.warn(`Could not delete locale file for "${code}":`, unlinkErr.message);
+        }
+        res.json({ success: true, code });
+      });
+    });
+  });
+});
+
 module.exports = router;

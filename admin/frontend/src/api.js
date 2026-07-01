@@ -1,3 +1,4 @@
+const PUB_BASE = 'http://localhost:3000';
 const BASE_URL = 'http://localhost:3000/admin';
 
 export async function login(username, password) {
@@ -57,6 +58,39 @@ export async function approveDraft(token, { languageName, languageCode, draft, r
   if (!res.ok) {
     const err = await res.json();
     throw new Error(err.error || 'Failed to approve draft');
+  }
+  return res.json();
+}
+
+export async function getAdminLanguages(token) {
+  const res = await fetch(`${BASE_URL}/languages`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('Could not load languages');
+  return res.json();
+}
+
+export async function setLanguageStatus(token, code, active) {
+  const res = await fetch(`${BASE_URL}/languages/${code}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ active }),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Failed to update status');
+  }
+  return res.json();
+}
+
+export async function deleteLanguage(token, code) {
+  const res = await fetch(`${BASE_URL}/languages/${code}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Failed to delete language');
   }
   return res.json();
 }

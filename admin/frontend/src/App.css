@@ -156,3 +156,125 @@ main {
   border-color: var(--gold);
   background: var(--white);
 }
+
+/* ── Topbar refinement ── */
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-logo { font-size: 20px; }
+
+/* ── Tab bar ── */
+.tab-bar {
+  background: var(--white);
+  border-bottom: 2px solid var(--sand);
+  display: flex;
+  gap: 0;
+  padding: 0 24px;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--slate);
+  cursor: pointer;
+  margin-bottom: -2px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--navy); }
+.tab-btn.active { color: var(--navy); border-bottom-color: var(--gold); }
+
+/* ── Manage table ── */
+.manage-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.manage-table th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.manage-table th:first-child { border-radius: 6px 0 0 0; }
+.manage-table th:last-child  { border-radius: 0 6px 0 0; }
+.manage-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--sand);
+  vertical-align: middle;
+}
+.manage-table tr:nth-child(even) td { background: #FBF8F1; }
+.lang-name { font-weight: 600; color: var(--navy); }
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.status-badge.active   { background: rgba(45,110,110,0.12); color: var(--teal); }
+.status-badge.inactive { background: rgba(107,114,128,0.12); color: var(--slate); }
+
+.row-actions { display: flex; gap: 8px; }
+
+.toggle-btn {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  background: transparent;
+  cursor: pointer;
+}
+.toggle-btn:disabled { border-color: #CCC; color: #CCC; cursor: not-allowed; }
+.toggle-btn:hover:not(:disabled) { background: var(--teal); color: white; }
+
+.delete-btn-sm {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 5px;
+  border: 1px solid #C0392B;
+  color: #C0392B;
+  background: transparent;
+  cursor: pointer;
+}
+.delete-btn-sm:disabled { border-color: #CCC; color: #CCC; cursor: not-allowed; }
+.delete-btn-sm:hover:not(:disabled) { background: #C0392B; color: white; }
+
+/* ── Confirmation dialog ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.dialog {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 28px 32px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.dialog h3 { margin: 0 0 12px; color: var(--navy); }
+.dialog p  { font-size: 13px; color: var(--slate); line-height: 1.5; }
+.dialog code { background: var(--sand); padding: 1px 5px; border-radius: 3px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.cancel-btn {
+  padding: 8px 18px; border-radius: 6px;
+  border: 1px solid var(--sand); background: var(--sand);
+  color: var(--navy); cursor: pointer; font-size: 13px;
+}
+.delete-btn {
+  padding: 8px 18px; border-radius: 6px;
+  border: none; background: #C0392B;
+  color: white; cursor: pointer; font-size: 13px;
+}
