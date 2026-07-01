@@ -26,8 +26,15 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 2px solid var(--gold);
 }
-.topbar h1 { margin: 0; font-size: 18px; }
+.topbar h1 { 
+  margin: 0; 
+  font-size: 18px; 
+  color: var(--white);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
 .topbar button {
   background: transparent;
   border: 1px solid var(--gold);
@@ -35,6 +42,10 @@ body {
   padding: 6px 14px;
   border-radius: 6px;
   cursor: pointer;
+}
+.topbar button:hover {
+  background: var(--gold);
+  color: var(--navy);
 }
 
 main {
